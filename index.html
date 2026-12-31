@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Sticky Sweep · CSS scroll lab</title>
+  <meta
+    name="description"
+    content="Test CSS sticky positioning in two scroll directions. Measure real browser behavior, inspect release points and review Playwright traces offline."
+  />
+  <style>
+    :root {
+      --bg: #f5f5f0;
+      --ink: #182131;
+      --muted: #576477;
+      --line: #d1d6da;
+      --accent: #294de0;
+      --teal: #00695b;
+      --orange: #b43d12;
+      --mono: "SFMono-Regular", Consolas, monospace;
+      font:
+        16px/1.48 system-ui,
+        sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1216px;
+      margin: auto;
+      padding: 0 36px 42px;
+    }
+    header,
+    .flex,
+    nav,
+    .bar,
+    .brand,
+    .tools,
+    .switch,
+    .panelTitle,
+    .rangeRow,
+    .footer,
+    .heading {
+      display: flex;
+      align-items: center;
+    }
+    header,
+    .bar,
+    .heading,
+    .panelTitle,
+    .rangeRow,
+    .footer {
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      height: 82px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font-weight: 750;
+      letter-spacing: -0.8px;
+      gap: 10px;
+      font-size: 22px;
+    }
+    .brand svg {
+      width: 36px;
+      height: 36px;
+    }
+    nav,
+    .tools {
+      gap: 18px;
+    }
+    a {
+      color: var(--accent);
+      text-underline-offset: 3px;
+    }
+    nav a,
+    header button,
+    .tools button {
+      font-size: 14px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    nav a:hover,
+    .tools button:hover {
+      text-decoration: underline;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+    }
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #de6535;
+      outline-offset: 3px;
+    }
+    .pill,
+    select {
+      border: 1px solid #c8ced5;
+      border-radius: 8px;
+      background: white;
+      padding: 10px 14px;
+      line-height: 1.3;
+    }
+    .pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .heading {
+      margin: 30px 0 24px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2,
+    h3,
+    p,
+    pre {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(34px, 4.2vw, 54px);
+      letter-spacing: -0.06em;
+      line-height: 1.08;
+      font-weight: 710;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .heading p {
+      color: var(--muted);
+      margin-top: 9px;
+      font-size: 16px;
+    }
+    .heading .tools {
+      margin-bottom: 3px;
+    }
+    #open {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    #upload {
+      display: none;
+    }
+    .bar {
+      flex-wrap: wrap;
+      margin-bottom: 17px;
+    }
+    .switch {
+      padding: 4px;
+      border-radius: 10px;
+      background: #e4e7eb;
+      gap: 3px;
+    }
+    .switch button {
+      font-weight: 650;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 7px;
+      color: #435065;
+    }
+    .switch button[aria-pressed="true"] {
+      background: white;
+      box-shadow: 0 1px 4px #18213120;
+      color: var(--ink);
+    }
+    .switch button[aria-pressed="true"] b {
+      background: var(--accent);
+      color: #fff;
+    }
+    .switch b {
+      font: 600 11px var(--mono);
+      padding: 3px 5px;
+      border-radius: 4px;
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+    .bar label {
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    select {
+      color: var(--ink);
+      font-weight: 620;
+      min-width: 244px;
+      max-width: 100%;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+    .panel {
+      border-radius: 16px;
+      background: white;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 2px #26375203;
+      min-width: 0;
+    }
+    .panelTitle {
+      padding: 19px 22px;
+      min-height: 63px;
+    }
+    h2,
+    .eyebrow {
+      font: 700 12px/1.3 var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+    .panelTitle span {
+      font: 13px var(--mono);
+      color: var(--muted);
+    }
+    #outer {
+      height: 276px;
+      overflow: auto;
+      overscroll-behavior: contain;
+      position: relative;
+      border-block: 1px solid var(--line);
+      scrollbar-color: #9faabe #eff1f4;
+    }
+    #rail {
+      overflow: auto clip;
+    }
+    #fixture[data-scene="hidden"] #rail {
+      overflow: auto hidden;
+    }
+    #fixture[data-scene="single"] #rail,
+    #fixture[data-scene="short"] #rail,
+    #fixture[data-scene="inset"] #rail {
+      overflow: visible;
+    }
+    #fixture[data-scene="inset"] #corner {
+      top: auto;
+    }
+    #surface,
+    #tail {
+      width: 1300px;
+      font-size: 13px;
+      isolation: isolate;
+    }
+    #corner {
+      background: var(--accent);
+      height: 44px;
+      width: 154px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      font: 700 12px var(--mono);
+      letter-spacing: 0.06em;
+      color: white;
+      left: 0;
+      top: 0;
+      z-index: 4;
+      position: sticky;
+      justify-content: space-between;
+    }
+    #corner svg {
+      width: 17px;
+    }
+    .line {
+      display: flex;
+      height: 42px;
+    }
+    .line div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 110px;
+      border-right: 1px solid #e0e4ea;
+      border-bottom: 1px solid #e0e4ea;
+      font: 13px var(--mono);
+      color: #44536b;
+    }
+    .line div:first-child {
+      left: 0;
+      position: sticky;
+      z-index: 1;
+      width: 154px;
+      justify-content: flex-start;
+      font: 600 13px system-ui;
+      padding: 0 14px;
+      color: var(--ink);
+      background: #fff;
+      gap: 9px;
+    }
+    .line div:first-child::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px var(--route, #294de0);
+      background: #fff;
+    }
+    .line:nth-child(odd) div {
+      background: #f6f8fb;
+    }
+    .line.head {
+      margin-top: -44px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      height: 44px;
+    }
+    .line.head div {
+      height: 44px;
+      background: #e5ebf8;
+      color: #334575;
+      font-weight: bold;
+    }
+    .line.head div:first-child {
+      background: #e5ebf8;
+    }
+    .line.head div:first-child:before {
+      display: none;
+    }
+    #tail {
+      padding: 24px;
+      font-size: 15px;
+      background: #f8eee5;
+      color: #912d0d;
+      height: 770px;
+    }
+    .fnote {
+      font-size: 14px;
+      padding: 17px 22px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    code,
+    pre,
+    .mono,
+    output {
+      font-family: var(--mono);
+    }
+    code {
+      font-size: 0.93em;
+    }
+    .fnote code {
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .dark {
+      background: #131e30;
+      color: #f4f7ff;
+      border-color: #131e30;
+    }
+    .dark .panelTitle span {
+      color: #b8c7dd;
+    }
+    #reading {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0 22px;
+      flex-wrap: wrap;
+    }
+    #reading strong {
+      font-size: 32px;
+      letter-spacing: -1px;
+      line-height: 1.1;
+    }
+    #reading span {
+      font: 13px var(--mono);
+      color: #ced7e5;
+    }
+    #plot {
+      display: block;
+      width: 100%;
+      height: 213px;
+      overflow: visible;
+    }
+    #plot text {
+      font: 11px var(--mono);
+      fill: #a7bbd7;
+    }
+    #plot .gridline {
+      stroke: #334157;
+      stroke-width: 1;
+    }
+    #plot .expected {
+      stroke: #a7b7d1;
+      stroke-dasharray: 4 5;
+    }
+    #plot .marker {
+      stroke: #fff;
+      stroke-width: 1.1;
+      stroke-dasharray: 3 3;
+    }
+    #plot .main {
+      stroke: #78e7c3;
+      stroke-width: 2.7;
+      fill: none;
+    }
+    #plot .second {
+      stroke: #ffad78;
+      stroke-width: 2.3;
+      stroke-dasharray: 7 4;
+      fill: none;
+    }
+    .plotcard {
+      display: flex;
+      flex-direction: column;
+    }
+    .info {
+      padding: 14px 22px 17px;
+      border-top: 1px solid #334157;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #d2dceb;
+      flex: 1;
+      min-height: 74px;
+    }
+    #status[data-ok="true"] {
+      color: #78e7c3;
+    }
+    #status[data-ok="false"] {
+      color: #ffbb8b;
+    }
+    .slider {
+      margin: 17px 0;
+      padding: 18px 22px 15px;
+    }
+    .rangeRow {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    output {
+      color: var(--accent);
+      font-size: 14px;
+    }
+    input[type="range"] {
+      display: block;
+      accent-color: var(--accent);
+      width: 100%;
+      margin: 12px 0 3px;
+      height: 20px;
+    }
+    .ticks {
+      display: flex;
+      justify-content: space-between;
+      font: 12px var(--mono);
+      color: var(--muted);
+    }
+    .footer {
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 21px;
+    }
+    details {
+      margin-top: 16px;
+      border-top: 1px solid var(--line);
+      padding-top: 15px;
+    }
+    summary {
+      font-weight: 650;
+      cursor: pointer;
+    }
+    details p {
+      font-size: 15px;
+      margin: 12px 0;
+      max-width: 820px;
+    }
+    pre {
+      background: #e8ebef;
+      border-radius: 9px;
+      padding: 17px;
+      font-size: 13px;
+      overflow: auto;
+      line-height: 1.7;
+    }
+    #imports {
+      overflow: auto;
+      height: 276px;
+    }
+    table {
+      width: 100%;
+      text-align: right;
+      border-spacing: 0;
+      font: 13px var(--mono);
+    }
+    td,
+    th {
+      padding: 8px 13px;
+      border-bottom: 1px solid #e0e4ea;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #edf1fc;
+    }
+    tr.current {
+      background: #dce5ff;
+    }
+    #explain {
+      overflow-wrap: anywhere;
+    }
+    #tail {
+      width: 100%;
+      position: sticky;
+      left: 0;
+    }
+    #engine {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 650;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    #engine:hover {
+      text-decoration-thickness: 2px;
+    }
+    #record {
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    #record select {
+      min-width: 0;
+      max-width: 190px;
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+    #save:disabled {
+      display: none;
+    }
+    #plot {
+      touch-action: pan-y;
+    }
+    #plot text {
+      font-family: var(--mono);
+    }
+    [aria-label="Scroll direction"] {
+      margin-left: auto;
+    }
+    @media (max-width: 640px) {
+      [aria-label="Scroll direction"] {
+        margin-left: 0;
+      }
+      .tools {
+        flex-wrap: wrap;
+      }
+    }
+    #error {
+      background: #ffe6d6;
+      color: #8c340b;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      padding: 12px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 860px) {
+      body {
+        padding: 0 20px 30px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      header {
+        height: 70px;
+      }
+      .heading {
+        margin-top: 22px;
+      }
+      .tools {
+        gap: 16px;
+      }
+      .line div:first-child,
+      #corner {
+        width: 133px;
+      }
+      .line div:first-child {
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 530px) {
+      body {
+        padding: 0 13px 25px;
+      }
+      .brand {
+        font-size: 18px;
+        gap: 6px;
+      }
+      table {
+        font-size: 11px;
+      }
+      td,
+      th {
+        padding: 9px 4px;
+      }
+      #reading span {
+        font-size: 12px;
+      }
+      #record select {
+        max-width: 145px;
+      }
+      .brand svg {
+        width: 28px;
+        height: 28px;
+      }
+      nav {
+        gap: 12px;
+      }
+      nav a {
+        font-size: 13px;
+      }
+      .heading p {
+        font-size: 14px;
+      }
+      .bar label {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      select {
+        width: 100%;
+      }
+      .bar,
+      .heading {
+        gap: 15px;
+      }
+      .switch {
+        width: 100%;
+      }
+      .switch button {
+        flex: 1;
+        padding: 8px 4px;
+        font-size: 13px;
+      }
+      .panelTitle,
+      .fnote,
+      .info,
+      .slider {
+        padding: 14px;
+      }
+      .panelTitle {
+        min-height: 48px;
+      }
+      .panelTitle span {
+        font-size: 11px;
+      }
+      #reading {
+        margin: 0 14px;
+      }
+      #reading strong {
+        font-size: 28px;
+      }
+      #plot {
+        height: 193px;
+      }
+      .rangeRow {
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .footer {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="9" fill="#294de0" />
+        <path
+          d="M9 10h18M9 17h11M9 24h6"
+          fill="none"
+          stroke="white"
+          stroke-width="3.2"
+          stroke-linecap="round"
+        />
+        <circle cx="26" cy="24" r="4" fill="#8ff6cf" />
+      </svg>
+      Sticky Sweep
+    </div>
+    <nav>
+      <a href="#guide">Playwright</a
+      ><a href="https://github.com/abdallah-mosulhy/sticky-sweep">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <h1>Where does it <em>stick?</em></h1>
+        <p>Measure a sticky cell against two scroll axes in this browser.</p>
+      </div>
+      <div class="tools">
+        <input type="file" accept=".json,application/json" id="upload" multiple /><button
+          id="open"
+          title="Choose one or two trace files"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M8 11V2M4 6l4-4 4 4M2 10v4h12v-4" /></svg
+          >Open traces</button
+        ><button id="save" class="pill">Save JSON ↓</button>
+      </div>
+    </div>
+    <div id="error" role="alert" hidden></div>
+    <div class="bar">
+      <label id="layouts"
+        >Layout<select id="scene">
+          <option value="clip">Nested · overflow: auto clip</option>
+          <option value="hidden">Nested · overflow: auto hidden</option>
+          <option value="single">One scroll container</option>
+          <option value="short">Short parent</option>
+          <option value="inset">Missing top inset</option>
+        </select></label
+      >
+      <button id="engine">Compare browsers</button>
+      <label id="record" hidden
+        >Chrome 159 vs
+        <select id="against">
+          <option value="firefox">Firefox 153</option>
+          <option value="webkit">WebKit 26.5</option>
+        </select></label
+      >
+      <div class="switch" role="group" aria-label="Scroll direction">
+        <button id="top" aria-pressed="true">Vertical <b id="vresult">Y</b></button>
+        <button id="left" aria-pressed="false">Horizontal <b id="hresult">X</b></button>
+      </div>
+      <button class="pill" id="back" hidden>Back to lab</button>
+    </div>
+    <div class="grid">
+      <section class="panel">
+        <div class="panelTitle">
+          <h2 id="fixtureTitle">Live timetable</h2>
+          <span id="layout">CSS probe</span>
+        </div>
+        <div id="fixture" data-scene="clip">
+          <div id="outer" tabindex="0" aria-label="Example vertically scrolling timetable">
+            <div id="rail">
+              <div id="surface">
+                <div id="corner">
+                  STATION
+                  <svg
+                    viewBox="0 0 20 20"
+                    stroke="currentColor"
+                    fill="none"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M10 1v18M1 10h18M6 5l4-4 4 4M6 15l4 4 4-4M5 6l-4 4 4 4M15 6l4 4-4 4" />
+                  </svg>
+                </div>
+                <div id="rows"></div>
+              </div>
+              <div id="tail" hidden>End of the sticky parent. The outer panel keeps scrolling.</div>
+            </div>
+          </div>
+        </div>
+        <div id="imports" hidden>
+          <table>
+            <thead>
+              <tr id="columns"></tr>
+            </thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+        <p id="explain" class="fnote"></p>
+      </section>
+      <section class="panel dark plotcard" aria-label="Measured CSS pixel gaps">
+        <div class="panelTitle">
+          <h2 id="axisLabel">Top gap / px</h2>
+          <span id="samples"></span>
+        </div>
+        <div id="reading" aria-live="polite">
+          <strong id="status">Measuring</strong><span id="summary"></span>
+        </div>
+        <svg id="plot" role="img" aria-label="Element gap by scroll offset"></svg>
+        <p class="info" id="hint"></p>
+      </section>
+    </div>
+    <div class="panel slider">
+      <div class="rangeRow">
+        <label for="sample" id="rangeLabel">Inspect a scroll position</label
+        ><output id="value" for="sample"></output>
+      </div>
+      <input type="range" id="sample" min="0" max="24" value="8" step="1" />
+      <div class="ticks"><span id="min"></span><span id="max"></span></div>
+    </div>
+    <details id="guide">
+      <summary>Test your own layout with Playwright</summary>
+      <p>
+        Install the
+        <a href="https://github.com/abdallah-mosulhy/sticky-sweep/releases/tag/v1.0.0"
+          >release package</a
+        >
+        or download the JavaScript file. Check a specific scroll interval with a stable fixture. Omit
+        <code>root</code> for the viewport.
+      </p>
+      <pre>
+const { sweep, assertPinned } = require('sticky-sweep');
+const trace = await page.locator('.corner').evaluate(sweep, {
+  root: '.orders', edge: 'top', gap: 0, from: 60, to: 420
+});
+require('node:fs').writeFileSync('top.json', JSON.stringify(trace));
+assertPinned(trace);</pre>
+      <p>
+        Open one trace here, or select two with the same edge, expected gap, tolerance and sample grid
+        to compare engines. Files stay in this tab. The chart uses the requested scroll offset on X and
+        the measured gap on Y. Measurements show geometry at sampled positions. They cannot prove
+        visibility, paint order or behavior between samples.
+      </p>
+    </details>
+  </main>
+  <div class="footer">
+    <span>Local measurements · No uploads · MIT</span
+    ><a
+      href="https://github.com/abdallah-mosulhy/sticky-sweep/releases/download/v1.0.0/sticky-sweep.html"
+      >Download offline lab ↓</a
+    >
+  </div>
+  <noscript>This interactive lab requires JavaScript.</noscript>
+  <script src="sticky-sweep.js"></script>
+  <script src="examples.js"></script>
+  <script src="lab.js"></script>
+</html>

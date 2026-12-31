@@ -1,0 +1,17 @@
+{
+  "name": "sticky-sweep",
+  "version": "1.0.0",
+  "description": "Measure when CSS sticky elements hold or release across nested scroll roots in Playwright or the browser",
+  "license": "MIT",
+  "repository": "github:abdallah-mosulhy/sticky-sweep",
+  "homepage": "https://abdallah-mosulhy.github.io/sticky-sweep/",
+  "main": "sticky-sweep.js",
+  "types": "sticky-sweep.d.ts",
+  "files": ["sticky-sweep.js", "sticky-sweep.d.ts"],
+  "scripts": {
+    "test": "node --test browser.test.cjs",
+    "bundle": "node bundle.cjs"
+  },
+  "devDependencies": {"playwright": "1.62.1"},
+  "keywords": ["playwright", "css", "sticky", "scroll", "visual-regression"]
+}
