@@ -1,10 +1,17 @@
-# Sticky Sweep
+# Sticky Sweep · CSS sticky positioning in Playwright
 
 **Catch a sticky header that lets go halfway down the page.** Measure its distance from a scrollport edge at real scroll offsets. Assert an interval in Playwright, then compare two browser runs in an offline viewer.
 
-[Open the live lab](https://abdallah-mosulhy.github.io/sticky-sweep/) · [Download one offline HTML file](https://github.com/abdallah-mosulhy/sticky-sweep/releases/download/v1.0.0/sticky-sweep.html) · [Playwright example](example.spec.ts) · [بالعربية](README.ar.md)
+[Open the live lab](https://abdallah-mosulhy.github.io/sticky-sweep/) · [Download one offline HTML file](https://github.com/abdallah-mosulhy/sticky-sweep/releases/download/v1.0.0/sticky-sweep.html) · [Playwright example](example.spec.ts) · [بالعربية](README.ar.md) · [More examples](https://abdallah-mosulhy.github.io/kitfold-html/examples.html)
+
+[![Sticky table cell → Switch overflow mode → Compare offsets](walkthrough.gif)](https://abdallah-mosulhy.github.io/sticky-sweep/)
+
+<details>
+<summary>View the original still image</summary>
 
 [![A captured Chrome run holds the cell at the top while a Firefox run moves it out of view in the same nested layout](preview.png)](https://abdallah-mosulhy.github.io/sticky-sweep/)
+
+</details>
 
 ## See the difference in 30 seconds
 
@@ -97,3 +104,8 @@ npm run bundle
 Set `STICKY_ENGINE` to `firefox` or `webkit` to repeat the browser suite. Set `STICKY_CHANNEL=chrome` to use installed Chrome for Chromium runs. `node record.cjs` refreshes the three saved traces in `examples.js`. Review and update the documented observations when refreshing fixtures.
 
 [MIT license](LICENSE)
+
+## Related tools
+
+- [Overflow Witness](https://github.com/abdallah-mosulhy/overflow-witness) — Find the source of horizontal scrolling in a live layout.
+- [Screenshot Lanes](https://github.com/abdallah-mosulhy/screenshot-lanes) — Find the tiny visual change hidden by a large layout shift.
